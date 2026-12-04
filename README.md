@@ -4,7 +4,7 @@ My classwork from [BGGN213](https://bioboot.github.io/bggn213_F26/) at UC San Di
 ## Contents
 Class 5: [Data viz with ggplot](BGGN-213/Class05.pdf)
 
-Class 6: [R functions, RAN and Bioinductor](BGGN-213/Class06/Class06.pdf)
+Class 6: [R functions, RAN and Bioinductor](BGGN-213/Class06/Class06_R-functions.pdf)
 
 Class 7: [Machine Learning pt.1](BGGN-213/Class07/Class07.pdf)
 
