@@ -19,8 +19,8 @@ Class 11: [AlphaFold](Class11/Class11.pdf)
 
 Class 12: [Transcriptomics](Class12/Class12.pdf)
 
-Class 15: [Unix](Class15/Class15.pdf)
+Class 15: [Unix](Class15/class15.pdf)
 
 Class 16: Tal's class 
 
-Class 19: [Pertussis resurgence mini project](Class19_/Class19_Pertussis-and-the-CMI-PB-project.pdf
+Class 19: [Pertussis resurgence mini project](Class19_/Class19_Pertussis-and-the-CMI-PB-project.pdf)
