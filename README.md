@@ -12,7 +12,7 @@ Class 8: [Machine Learning pt.2](BGGN-213/Class08.pdf)
 
 Class 9: [Structural Bioinformatics](BGGN-213/Class09.pdf)
 
-Class 10: [Halloween Candy Mini-Project](BGGN-213/Class10.pdf)
+Class 10: [Halloween Candy Mini-Project](BGGN-213/Class10/Class10.pdf)
 
 Class 11: [AlphaFold](BGGN-213/Class11.pdf)
 
