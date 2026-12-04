@@ -62,7 +62,7 @@ pdbs <- pdbaln(files, fit=T, exefile="msa")
 ```{r}
 library(bio3dview)
 
-view.pdbs(pdbs)
+#view.pdbs(pdbs)
 ```
 
 ```{r}
@@ -75,7 +75,7 @@ plot(pc.xray,1:2)
 ```
 
 ```{r}
-view.pca(pc.xray)
+#view.pca(pc.xray)
 ```
 
 Write a wee movie (called a trajectory) for viewing in Mol-star
@@ -86,7 +86,7 @@ mktrj(pc.xray, file="pca_result.pdb")
 
 ```{r}
 pdb <- read.pdb("4q21")
-view.pdb(pdb)
+#view.pdb(pdb)
 ```
 
 ```{r}
