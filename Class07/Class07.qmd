@@ -1,0 +1,181 @@
+---
+title: "Class07_Hands on with Principal Component Analysis (PCA)"
+author: "Yelena Yilin Wang (201249803)"
+format: pdf
+---
+
+## Background
+
+Today we will explore some unsupervised machine learning methods that are very popular in bioinformatics, including clustering and dimensionality reduction methods. 
+
+## K-means clustering
+
+The main function in "base R" for K-means is called `kmeans()`.
+
+Before going to deep let's make up some data to luster where we know what the answer should be. For this we can use the `rnorm` function
+
+```{r}
+rnorm(10)
+```
+
+```{r}
+hist(rnorm(10000))
+```
+
+> Q. Return 30 numbers centered at +3 and another 30 centered at -3:
+
+```{r}
+x <- c(rnorm(30, mean=3),
+       rnorm(30, mean=-3))
+
+z <- cbind(x=x,y=rev(x))
+plot(z)
+```
+
+```{r}
+k <- kmeans(z, centers=2)
+k
+```
+
+> Q. How do you get at the main clustin result (i.e. the "clustering vector" a.k.a. "membership vecotr" or "cluster" )
+
+```{r}
+k$cluster
+```
+
+> Q. Make a results figure showing our data colored by cluster membership and bonus points add the cluster enters in a different color
+
+```{r}
+plot(z, col=k$cluster)
+points(k$centers, col="purple", pch=15, cex=2)
+```
+
+> Q. Run K-means and cluster into 4 grps and show the results figure as above.
+
+```{r}
+k <- kmeans (z,centers=4)
+k$cluster
+plot(z, col=k$cluster)
+points(k$centers, col="purple", pch=15, cex=2)
+```
+
+> Q. Run kmeans with different values `centers` between 1 and 10
+
+```{r}
+ans<- NULL
+
+for(i in 1:10){
+  #cat(i, "\n")
+  k <- kmeans(z,centers=i)
+  ans <- c(ans,k$tot.withinss)
+}
+```
+
+```{r}
+plot(ans, typ="o")
+```
+
+## Hierarchical Clustering
+
+The main function for Hierarchical Clustering in base R is called `hlust()`
+
+This function does not take our "raw" data for clustering rather you mus provide it with "distance matrix" computed from your data. 
+```{r}
+d <- dist(z)
+hc <- hclust(d)
+hc 
+```
+```{r}
+plot(hc)
+abline (h=8, col="red")
+```
+
+we can "cut" our tree at a given height to yield groupings (i.e. clusters). In R ewe do this with the `cutree()`
+
+```{r}
+cutree(hc, h=8)
+```
+
+We can also run `cutree()` with `k=2` instaed of a give `h=` height value 
+
+```{r}
+grps <- cutree (hc, k=2)
+grps
+```
+
+
+## Principal Component Analysis (PCA)
+
+Here we play with some silly data on the unhelathy eating habits of folks from the UK.
+
+## Data import
+
+```{r}
+url <- "https://tinyurl.com/UK-foods"
+x <- read.csv(url, row.names = 1)
+x
+```
+
+```{r}
+barplot(as.matrix(x), beside=F, col=rainbow(nrow(x)))
+```
+
+A plot that is somewhat useful is a pairs plot.
+```{r}
+pairs(x, col=rainbow(nrow(x)), pch=16)
+```
+
+For a heatmap we can use the **pheatmap** package and install it with `install.packages("pheatmap")`.
+
+```{r}
+library(pheatmap)
+
+pheatmap(x)
+```
+
+## PCA to the resue
+
+The main function in "base R" for PCA is called `prcomp()`
+
+For this function we will want to take the transpose of our data so we analyze the foods.
+
+```{r}
+pca <- prcomp(t(x))
+```
+
+We can see how well our Ps are doing: 
+
+```{r}
+ summary(pca)
+```
+```{r}
+library(ggplot2)
+```
+
+
+let's make our main PC plot results figure:
+
+```{r}
+ggplot(pca$x) +
+  aes(PC1,PC2) +
+  geom_point(col=c("orange", "red","blue", "darkgreen"))
+```
+
+
+Finally, let's plot the variable "loadings" i.e. how the original variables contribute to the PC1. 
+
+```{r}
+ggplot(pca$rotation) +
+  aes(PC1, rownames(pca$rotation)) +
+  geom_col()
+```
+
+
+
+
+
+
+
+
+
+
