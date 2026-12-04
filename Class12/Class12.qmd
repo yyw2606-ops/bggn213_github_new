@@ -1,0 +1,233 @@
+---
+title: "Class12: RNA Seq with DESeq2"
+author: "Yelena Yilin Wang (201249803)"
+format: pdf
+---
+
+## Background
+
+The data for this hands-on session comes from a published RNA-seq experiment where airway smooth muscle cells were treated with dexamethasone, a synthetic glucocorticoid steroid with anti-inflammatory effects (Himes et al. 2014).
+
+## Data Import
+
+```{r}
+counts <- read.csv("airway_scaledcounts.csv", row.names=1)
+metadata <- read.csv("airway_metadata.csv")
+```
+
+
+> Q1. How many genes are in this dataset?
+
+```{r}
+nrow(counts)
+```
+
+> Q2. How many total samples (experiments) and of those how many "control" samples are there?
+
+```{r}
+ncol(counts)
+sum(metadata$dex == "control")
+```
+
+
+## Analysis 
+
+Let's extract out just the "control" samples and then a seperate data.frame with the "treated" samples. 
+
+```{r}
+control.inds <- metadata$dex == "control"
+control.counts <- counts[, control.inds ]
+```
+
+```{r}
+head(control.counts)
+```
+
+For "treated": 
+
+```{r}
+control.inds <- metadata$dex == "control"
+control.counts <- counts[, control.inds ]
+```
+
+```{r}
+treated.counts <- counts[, metadata$dex == "treated"]
+```
+
+
+> Q3. How would you make the above code in either approach more robust? Is there a function that could help here? 
+
+```{r}
+control <- metadata[metadata[,"dex"]=="control",]
+control.counts <- counts[ ,control$id]
+control.means <- rowSums( control.counts )/4 
+head(control.means)
+```
+
+
+> Q4. Follow the same procedure for the treated samples (i.e. calculate the mean per gene across drug treated samples and assign to a labeled vector called treated.mean)
+
+```{r}
+treated <- metadata[metadata$dex == "treated", ]
+treated.counts <- counts[, treated$id]
+treated.means <- rowMeans(treated.counts)
+head(treated.means)
+```
+
+> Q5 (a). Create a scatter plot showing the mean of the treated samples against the mean of the control samples.
+
+```{r}
+meancounts <- data.frame(control.means, treated.means)
+plot(meancounts)
+```
+
+> Q5 (b).You could also use the ggplot2 package to make this figure producing the plot below. What geom_?() function would you use for this plot? 
+
+```{r}
+library(ggplot2)
+
+ggplot(meancounts) +
+  aes(control.means, treated.means) +
+  geom_point(alpha=0.2)
+```
+
+We often use the concept of "fold-change" this is just the log fraction of treated/control.
+
+> Q6. Try plotting both axes on a log scale. What is the argument to plot() that allows you to do this? 
+
+```{r}
+meancounts <- data.frame(control.means, treated.means)
+plot(meancounts, log="xy")
+```
+
+```{r}
+log2(10/20)
+```
+
+```{r}
+log2(5/20)
+```
+
+```{r}
+meancounts$log2fc <- log2 (meancounts$treated.means/
+                             meancounts$control.means)
+head(meancounts)
+```
+
+The odd NaN and -Inf values in here are all due to the zero out gene that we need to remove before doing any real analysis - as we can't say anything about them anywway (we have no data for them!)
+
+```{r}
+to.keep <- rowSums (meancounts[,1:2]) >10
+mycounts <- meancounts [to.keep, ]
+```
+
+
+> Q. How many genes do we have left after this filter?
+
+```{r}
+nrow(mycounts)
+```
+
+> Q. How many genes are "up regulated" with a log2f >= +2?
+
+```{r}
+sum(mycounts$log2fc >= 2)
+```
+
+## DESeq analysis
+
+Ok lets do this properly and put some stats behind these numbers... 
+
+```{r, message=FALSE}
+library(DESeq2)
+```
+
+For DESeq we need to supply 3 things in a very specific data structure: 
+
+- countData (our counts)
+- colData (our metadata)
+- design (the setup of our experiments)
+
+```{r}
+dds <- DESeqDataSetFromMatrix(countData = counts,
+                              colData = metadata,
+                              design = ~dex)
+```
+```{r}
+dds <- DESeq(dds)
+```
+
+```{r}
+res <- results(dds)
+head(res)
+```
+
+```{r}
+20000 * 0.05
+```
+
+## Save our results
+
+```{r}
+write.csv(res, file = "my_results.csv")
+```
+
+## Summary results figure
+
+A cummon summary figure combines log2 fold changes with adjusted P-values and is called a Volcano plot: 
+
+```{r}
+my_cols <- rep("grey", nrow(res))
+my_cols[ res$log2FoldChange >= 2] <- "pink"
+my_cols[ res$log2FoldChange <= -2] <- "lightblue"
+
+my_cols[ res$padj > 0.05] <- "grey"
+
+ggplot(res)+
+  aes(log2FoldChange, -log(padj)) +
+  geom_point(col=my_cols)+
+  geom_vline(xintercept = c(+2,-2), col="red") +
+  geom_hline(yintercept = -log(0.05), col="red")
+
+```
+
+## Adding annotation data
+
+```{r}
+library("AnnotationDbi")
+library("org.Hs.eg.db")
+```
+
+columns
+```{r}
+columns(org.Hs.eg.db)
+```
+
+
+```{r}
+res$symbol <- mapIds(org.Hs.eg.db,
+              keys = rownames(res), #current IDs
+              keytype = "ENSEMBL",  #current ID format
+              column = "SYMBOL")    #the next format I want to map to 
+
+
+res$genename <- mapIds(org.Hs.eg.db,
+              keys = rownames(res), #current IDs
+              keytype = "ENSEMBL",  #current ID format
+              column = "GENENAME")
+
+
+res$entrez <- mapIds(org.Hs.eg.db,
+              keys = rownames(res), #current IDs
+              keytype = "ENSEMBL",  #current ID format
+              column = "ENTREZID")
+
+head(res)
+```
+
+```{r}
+write.csv(res, file="my_results_annotated.csv")
+```
+
+
+
